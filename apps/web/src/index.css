@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Jersey+25&display=swap");
+
+:root {
+  font-family: "Jersey 25", Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  text-align: center;
+}
+body {
+  margin: 0;
+}
+
+.fullscreen{
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.center-content{
+    align-content: center;
+    justify-items: center;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button{
+  padding: 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+  background-color: rgb(35, 185, 35);
+  color: White;
+}
+
+button.primary{
+  background-color: rgb(123, 197, 81);
+}
+button.danger{
+  background-color: rgb(207, 63, 63);
+}
+
+button:disabled{
+  cursor: inherit;
+  background-color: rgb(180, 180, 180);
+  color: rgb(78, 78, 78);
+}
+
+input{
+  padding: 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1.25rem;
+}
+
+
+*:focus {
+    outline: none;
+}

@@ -1,0 +1,52 @@
+.stage-lights{
+  --c1:255 236 200; --c2:120 200 255; --c3:255 90 200; --c4:255 190 90;
+  --floor:80vh;                 /* where the floor spots land */
+  position:fixed; inset:0; overflow:hidden;
+  pointer-events:none;          /* clicks go through to your page */
+  z-index:50;
+  mix-blend-mode:screen;        /* light only adds, never darkens */
+}
+
+.sl-beam{position:absolute;top:0;left:var(--x);width:46vh;height:150vh;
+  transform-origin:50% 0;transform:translateX(-50%) rotate(var(--from));
+  clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);
+  background:linear-gradient(to bottom,rgb(var(--c) / .55),rgb(var(--c) / .18) 35%,rgb(var(--c) / 0) 62%);
+  filter:blur(6px);opacity:.9;
+  animation:sl-power 1.2s steps(1) var(--on) both,sl-sweep var(--dur) ease-in-out var(--on) infinite alternate}
+.sl-beam::after{content:"";position:absolute;inset:0;
+  clip-path:polygon(49% 0,51% 0,62% 100%,38% 100%);
+  background:linear-gradient(to bottom,rgb(var(--c) / .7),rgb(var(--c) / 0) 45%)}
+
+.sl-lamp{position:absolute;top:-.6vh;left:var(--x);width:2.2vh;height:2.2vh;border-radius:50%;translate:-50% 0;
+  background:rgb(var(--c));box-shadow:0 0 1vh .4vh rgb(var(--c) / .9),0 0 6vh 2vh rgb(var(--c) / .35);
+  animation:sl-power 1.2s steps(1) var(--on) both}
+
+.sl-pool{position:absolute;top:var(--floor);left:var(--x);width:34vh;height:9vh;border-radius:50%;
+  background:radial-gradient(closest-side,rgb(var(--c) / .55),rgb(var(--c) / .12) 60%,transparent);
+  filter:blur(3px);
+  transform:translate(calc(-50% + tan(var(--from)) * (0vh - var(--floor))),-50%);
+  animation:sl-power 1.2s steps(1) var(--on) both,sl-drift var(--dur) ease-in-out var(--on) infinite alternate}
+
+.sl-haze{position:absolute;inset:-20%;opacity:.5;filter:blur(20px);
+  background:radial-gradient(30% 20% at 30% 40%,rgb(var(--c2) / .1),transparent 70%),
+             radial-gradient(35% 25% at 70% 55%,rgb(var(--c3) / .08),transparent 70%);
+  animation:sl-haze 18s ease-in-out infinite alternate}
+
+@keyframes sl-sweep{to{transform:translateX(-50%) rotate(var(--to))}}
+@keyframes sl-drift{to{transform:translate(calc(-50% + tan(var(--to)) * (0vh - var(--floor))),-50%)}}
+@keyframes sl-power{0%{opacity:0}30%{opacity:.9}38%{opacity:.1}48%{opacity:.9}55%{opacity:.25}62%,100%{opacity:.9}}
+@keyframes sl-haze{to{transform:translate(4%,-3%) scale(1.08)}}
+
+@media (prefers-reduced-motion:reduce){.stage-lights *{animation:none!important}}
+
+.sl-dim{
+  position:fixed; inset:0; z-index:49; pointer-events:none;
+  /* darker at the edges, a bit lighter in the middle, like a stage vignette */
+  background:radial-gradient(ellipse at 50% 45%,
+    rgb(0 0 0 / calc(var(--dim) * .6)),
+    rgb(0 0 0 / var(--dim)) 75%);
+  animation:sl-dim-in 1s ease both;   /* the house lights go down */
+  transition:opacity .8s;
+}
+.stage-lights{transition:opacity .8s}
+@keyframes sl-dim-in{from{opacity:0}}

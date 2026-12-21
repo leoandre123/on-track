@@ -1,0 +1,38 @@
+.join-page{
+    background: conic-gradient(from 315deg, oklch(90.94% 0.0193 87.19) 0.000% 20.000%, oklch(81.89% 0.0317 80.85) 20.000% 40.000%, oklch(68.50% 0.0482 74.51) 40.000% 60.000%, oklch(75.98% 0.0372 78.73) 60.000% 80.000%, oklch(86.61% 0.0220 81.90) 80.000% 100.000%);
+    align-content: center;
+    justify-items: center;
+}
+
+.join-dialog{
+    max-width: 20rem;
+    height: 25rem;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    background-color: rgb(0, 0, 0, 0.5);
+    padding: 1rem;
+    border-radius: 0.25rem;
+    gap: 1rem;
+}
+
+.join-button{
+
+}
+
+.rejoin-wrapper{
+    backdrop-filter: blur(3px);
+    z-index: 10;
+}
+.rejoin-dialog{
+    width: 10rem;
+    background-color: rgba(0, 140, 255, 0.329);
+    padding: 1rem;
+    border-radius: 0.25rem;
+}
+
+.rejoin-buttons{
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}

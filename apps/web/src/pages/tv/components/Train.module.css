@@ -1,0 +1,35 @@
+.train{
+    aspect-ratio: 1;
+    flex: 1;
+    position: relative;
+}
+
+.bg, .fg{
+    background-size: cover;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    
+}
+
+.bg{
+    background-image: url('../../../assets/forsta_bg.png');
+}
+.fg{
+    background-image: url('../../../assets/forsta_fg.png');
+}
+
+.score{
+    position: absolute;
+    left: var(--score-x);
+    top: var(--score-y);
+    z-index: 1;
+    transform: translate(-50%, -50%);
+    font-size: 2.8cqh;
+    font-weight: 700;
+    font-family: "Consolas", monospace;
+    color: white;
+    text-shadow : 0 0 2px #ffffff;
+}
