@@ -1,29 +1,15 @@
 import "@mantine/core/styles.css";
-import {
-  Accordion,
-  AppShell,
-  Button,
-  Divider,
-  Flex,
-  Group,
-  MantineProvider,
-  Modal,
-  Select,
-  Text,
-  TextInput,
-  type SelectProps,
-} from "@mantine/core";
-import {
-  type GameStep,
-  type GameStepKind,
-  type Project,
-  type ProjectInfo,
-} from "@on-track/shared";
+import { AppShell, Button, Group, MantineProvider, Text } from "@mantine/core";
+import { type GameStepKind, type ProjectInfo } from "@on-track/shared";
 import { useEffect, useState } from "react";
-import { httpGet, httpSend } from "../../lib/api/http";
-import EditorGameStep from "./components/GameSteps/EditorGameStep";
-import { useDebouncedCallback } from "@mantine/hooks";
+import { httpGet, httpPost } from "../../lib/api/http";
+import { GetStepName, StepIcon } from "./components/GameSteps/EditorGameStep";
 import { modals, ModalsProvider } from "@mantine/modals";
+import { useNavigate, useParams } from "react-router";
+import ProjectPickerModal from "./components/ProjectPickerModal";
+import { useProject } from "./useProject";
+import PlanList from "./components/PlanList";
+import ProjectProperties from "./ProjectProperties";
 
 export default function EditorPage() {
   return (
@@ -36,149 +22,114 @@ export default function EditorPage() {
 }
 
 function EditorContent() {
+  const { projectId = null } = useParams();
+  const {
+    project,
+    updateProject,
+    loadState,
+    updateStep,
+    addStep,
+    removeStep,
+    moveStep,
+  } = useProject(projectId);
   const [projects, setProjects] = useState<ProjectInfo[]>([]);
-  const [projectId, setProjectId] = useState<string | null>(null);
-  const [project, setProject] = useState<Project | null>(null);
-  const [saveState, setSaveState] = useState<"saved" | "saving" | "error">(
-    "saved",
-  );
+  const [switching, setSwitching] = useState(false);
 
-  function loadProject(id: string | null) {
-    setProjectId(id);
-    if (id == null) {
-      setProject(null);
-    } else {
-      httpGet<Project>(`/api/projects/${id}`).then(setProject);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (loadState === "ready")
+      localStorage.setItem("editor.lastProject", projectId!);
+    if (loadState === "notFound") {
+      localStorage.removeItem("editor.lastProject");
+      navigate("/editor", { replace: true });
     }
-  }
+  }, [loadState]);
 
   useEffect(() => {
     httpGet<ProjectInfo[]>("/api/projects").then(setProjects);
   }, []);
 
-  const save = useDebouncedCallback(async (id: string, p: Project) => {
-    setSaveState("saving");
-    try {
-      await httpSend("PUT", `/api/projects/${id}`, p);
-      setSaveState("saved");
-    } catch {
-      setSaveState("error");
-    }
-  }, 1000);
-
-  function updateProject(fn: (p: Project) => void) {
-    setProject((current) => {
-      if (!current) return current;
-      const copy = structuredClone(current);
-      fn(copy);
-      save(projectId!, copy);
-      return copy;
-    });
-  }
-
-  function addStep() {
+  function openAddStepDialog() {
     const id = modals.open({
+      title: "Add step",
       children: AddStepDialog((k) => {
-        updateProject((p) => {
-          p.plan.push(newStep(k));
-          modals.close(id);
-        });
+        addStep(k);
+        modals.close(id);
       }),
     });
   }
-  function editStep(index: number, step: GameStep) {
-    updateProject((p) => {
-      p.plan[index] = step;
+
+  function confirmRemoveStep(id: string) {
+    modals.openConfirmModal({
+      title: "Delete game step?",
+      labels: { confirm: "Confirm", cancel: "Cancel" },
+      onConfirm: () => removeStep(id),
     });
   }
 
-  return (
-    <AppShell
-      navbar={{ width: 280, breakpoint: "sm" }}
-      aside={{ width: 320, breakpoint: "md" }}
-      padding="md"
-      ta="left">
-      <AppShell.Navbar p="md">
-        <Flex direction="column" gap="md">
-          <ProjectSelect
-            projects={projects}
-            onChange={loadProject}
-            value={projectId}
-          />
-          <Divider />
-          <TextInput label="Name" value={project?.settings.name} />
-        </Flex>
-      </AppShell.Navbar>
+  async function createProject(name: string) {
+    const res = await httpPost<{ id: string }>(`/api/projects/${name}`);
+    selectProject(res.id);
+  }
 
-      <AppShell.Main>
-        {!projectId && <Text>No project selected</Text>}
-        {project && (
-          <>
-            <Text>Plan</Text>
-            <Flex direction="column" gap="sm">
-              <Accordion>
-                {project?.plan.map((step, i) => (
-                  <EditorGameStep
-                    id={"" + i}
-                    key={i}
-                    projectId={projectId!}
-                    step={step}
-                    onChanged={(p) => {
-                      editStep(i, p);
-                    }}
-                  />
-                ))}
-              </Accordion>
-              <Button
-                justify="center"
-                fullWidth
-                variant="default"
-                bd="1px dashed"
-                onClick={addStep}>
-                +
-              </Button>
-            </Flex>
-          </>
-        )}
-      </AppShell.Main>
-
-      <AppShell.Aside p="md"></AppShell.Aside>
-    </AppShell>
-  );
-}
-
-function ProjectSelect({
-  projects,
-  value,
-  onChange,
-}: {
-  projects: ProjectInfo[];
-  value: string | null;
-  onChange: (id: string | null) => void;
-}) {
-  const renderOption: SelectProps["renderOption"] = ({ option, checked }) => (
-    <Group gap="sm">
-      <div>
-        <Text size="sm" fw={checked ? 700 : 400}>
-          {option.label}
-        </Text>
-        <Text size="xs" c="dimmed">
-          {option.value}
-        </Text>
-      </div>
-    </Group>
-  );
+  function selectProject(id: string) {
+    setSwitching(false);
+    navigate(id ? `/editor/${id}` : "/editor");
+  }
 
   return (
-    <Select
-      label="Project"
-      placeholder="Choose a project"
-      data={projects.map((p) => ({ value: p.id, label: p.name }))}
-      value={value}
-      onChange={onChange}
-      renderOption={renderOption}
-      searchable
-    />
+    <>
+      <AppShell
+        navbar={{ width: 280, breakpoint: "sm" }}
+        aside={{ width: 320, breakpoint: "md" }}
+        padding="md"
+        ta="left"
+      >
+        <AppShell.Navbar p="md">
+          {!project ? (
+            <Text>No project selected</Text>
+          ) : (
+            <ProjectProperties
+              project={project}
+              projectId={projectId!}
+              onSwitch={() => {
+                setSwitching(true);
+              }}
+              onUpdate={updateProject}
+            />
+          )}
+        </AppShell.Navbar>
+
+        <AppShell.Main>
+          {!projectId && <Text>No project selected</Text>}
+          {project && (
+            <>
+              <Text>Plan</Text>
+              <PlanList
+                projectId={projectId!}
+                plan={project.plan}
+                onUpdate={updateStep}
+                onRemove={confirmRemoveStep}
+                onMove={moveStep}
+                onAdd={openAddStepDialog}
+              />
+            </>
+          )}
+        </AppShell.Main>
+
+        <AppShell.Aside p="md"></AppShell.Aside>
+      </AppShell>
+      <ProjectPickerModal
+        opened={!projectId || switching}
+        projects={projects}
+        selectedId={projectId ?? undefined}
+        onSelect={selectProject}
+        onCreate={createProject}
+        canClose={projectId != null}
+        onClose={() => setSwitching(false)}
+      />
+    </>
   );
 }
 
@@ -198,37 +149,12 @@ function AddStepDialog(onPick: (kind: GameStepKind) => void) {
           variant="default"
           onClick={() => {
             onPick(k);
-          }}>
-          {k}
+          }}
+          leftSection={<StepIcon kind={k} />}
+        >
+          {GetStepName(k)}
         </Button>
       ))}
     </Group>
   );
-}
-
-function newStep(kind: GameStepKind): GameStep {
-  switch (kind) {
-    case "jingle":
-      return { kind: "jingle", type: "intro" };
-    case "trip":
-      return {
-        kind: "trip",
-        videoUrl: "",
-        clues: [
-          { points: 10, text: "" },
-          { points: 8, text: "" },
-          { points: 6, text: "" },
-          { points: 4, text: "" },
-          { points: 2, text: "" },
-        ],
-        destination: "",
-        destinationCoords: "",
-      };
-    case "question":
-      return { kind: "question", questions: ["", ""] };
-    case "music":
-      return { kind: "music" };
-    case "closest":
-      return { kind: "closest" };
-  }
 }

@@ -3,32 +3,25 @@ import { GameProvider } from "../../lib/game/GameProvider";
 import { useGame } from "../../lib/game/useGame";
 import GameStep from "./components/GameStep";
 import type { Player } from "@on-track/shared";
+import { AppShell, Box, Button, MantineProvider, Stack } from "@mantine/core";
+import PlayerCard from "@/pages/host/components/PlayerCard";
+import LobbyContent from "@/pages/host/LobbyContent";
 
 export default function HostPage() {
   return (
     <>
-      <GameProvider>
-        <HostContent />
-      </GameProvider>
+      <MantineProvider forceColorScheme="dark">
+        <GameProvider role="host">
+          <HostContent />
+        </GameProvider>
+      </MantineProvider>
     </>
-  );
-}
-
-function PlayerCard(player: Player) {
-  return (
-    <div className={styles.player}>
-      <div className={styles.playerName}>{player.name}</div>
-      <div className={styles.playerScore}>{player.score}</div>
-    </div>
   );
 }
 
 export function HostContent() {
   const game = useGame();
 
-  function startGame() {
-    game.socket.emit("host:start");
-  }
   function advance() {
     game.socket.emit("host:advance");
   }
@@ -48,42 +41,55 @@ export function HostContent() {
   }
 
   return (
-    <div className={styles.host}>
-      <div className={styles.sidePanel}>
-        <h3>Plan</h3>
-        <div className={styles.stepper}>
-          {game.state.plan.map((step, i) => (
-            <GameStep
-              step={step}
-              startedAt={game.state!.stepStartedAt}
-              active={i == game.state!.currentStep}
-              onClick={() => goto(i)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.main}>
-        <h1>Host</h1>
-        <div className={styles.content}></div>
-        <div className={styles.buttons}>
-          <button className="danger" onClick={resetGame}>
-            Reset game
-          </button>
-          {game.state.phase == "lobby" && (
-            <button onClick={startGame}>Start Game</button>
-          )}
-          {game.state.phase == "game" && (
-            <button onClick={advance}>Advance</button>
-          )}
-        </div>
-      </div>
-      <div className={styles.sidePanel}>
+    <AppShell
+      navbar={{ width: 280, breakpoint: "sm" }}
+      aside={{ width: 320, breakpoint: "md" }}
+      padding="md"
+    >
+      <AppShell.Navbar p="md">
+        {game.project && (
+          <Stack h="100%">
+            <h3>Plan</h3>
+            <h4>Phase: {game.state.phase}</h4>
+            <Box
+              style={{
+                overflowY: "auto",
+                flex: 1,
+                minHeight: 0,
+                scrollbarWidth: "thin",
+              }}
+            >
+              <Stack>
+                {game.project.plan.map((step, i) => (
+                  <GameStep
+                    step={step}
+                    startedAt={game.state!.stepStartedAt}
+                    active={
+                      game.state?.phase == "game" &&
+                      i == game.state!.currentStep
+                    }
+                    onClick={() => goto(i)}
+                  />
+                ))}
+              </Stack>
+            </Box>
+            <Button color="red" onClick={resetGame}>
+              Reset
+            </Button>
+          </Stack>
+        )}
+      </AppShell.Navbar>
+      <AppShell.Main display="flex" style={{ flexDirection: "column" }}>
+        {game.state?.phase == "lobby" && <LobbyContent />}
+      </AppShell.Main>
+      <AppShell.Aside p="md">
         <h3>Players</h3>
         <div className={styles.players}>
-          {game.state.players.map((p) => PlayerCard(p))}
+          {game.state.players.map((p) => (
+            <PlayerCard player={p} />
+          ))}
         </div>
-      </div>
-    </div>
+      </AppShell.Aside>
+    </AppShell>
   );
 }

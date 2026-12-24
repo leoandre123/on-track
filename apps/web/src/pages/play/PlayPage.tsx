@@ -6,7 +6,7 @@ import styles from "./PlayPage.module.css";
 export default function PlayPage() {
   return (
     <>
-      <GameProvider>
+      <GameProvider role="player">
         <PlayContent />
       </GameProvider>
     </>
@@ -21,15 +21,15 @@ export function PlayContent() {
   const [rejoinName, setRejoinName] = useState<string | undefined>();
 
   function joinLobby() {
-    game.socket.emit("lobby:join", name, null);
+    game.socket.emit("player:join", name);
   }
   function rejoin() {
-    game.socket.emit("lobby:join", "[rejoin]", game.playerId);
+    game.socket.emit("player:join", "[rejoin]", game.playerId);
   }
 
   useEffect(() => {
     if (!game.playerId) return;
-    game.socket.emit("lobby:checkPlayer", game.playerId, (exists, name) => {
+    game.socket.emit("player:checkPlayer", game.playerId, (exists, name) => {
       if (exists) {
         setCanRejoin(true);
         setRejoinName(name);
@@ -45,11 +45,13 @@ export function PlayContent() {
           <input
             className={styles.nameField}
             value={name}
-            onChange={(e) => setName(e.target.value)}></input>
+            onChange={(e) => setName(e.target.value)}
+          ></input>
           <button
             className={styles.joinButton}
             onClick={joinLobby}
-            disabled={name.length == 0}>
+            disabled={name.length == 0}
+          >
             {name.length == 0 ? "Enter a name" : `Join as ${name}`}
           </button>
           <p>{game.playerId}</p>
@@ -63,7 +65,8 @@ export function PlayContent() {
                   className="danger"
                   onClick={() => {
                     setCanRejoin(false);
-                  }}>
+                  }}
+                >
                   No
                 </button>
                 <button className="primary" onClick={rejoin}>

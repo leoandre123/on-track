@@ -1,0 +1,4 @@
+/* TIMINGS */
+export const INTRO_DURATION_MS = 31_000;
+
+export const DEFAULT_TRIP_DURATION_MS = 180_000;

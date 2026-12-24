@@ -12,6 +12,20 @@ export async function httpSend<T>(method: "GET" | "POST" | "PUT" | "DELETE", url
         body: body === undefined ? undefined : JSON.stringify(body)
     });
 
-    if (!res.ok) throw new Error(`${method ?? "GET"} ${url} failed: ${res.status}`);
-    return (await res.json()) as T;
+    if (!res.ok) throw new HttpError(res.status, `${method ?? "GET"} ${url} failed: ${res.status}`);
+    
+    const text = await res.text();
+    return (text? JSON.parse(text) : undefined) as T;
+}
+
+export class HttpError extends Error {
+  constructor(
+    status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+  }
+status: number;
 }

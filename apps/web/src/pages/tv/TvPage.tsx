@@ -8,12 +8,14 @@ import StageLights from "./components/StageLights";
 import Train from "./components/Train";
 import themeUrl from "../../assets/theme.mp3";
 import TvIntro from "./components/TvJingle";
+import { Fullscreen } from "@/components/layout/Fullscreen";
+import { Center, Group, Stack } from "@/components/layout/Flex";
 
 const theme = new Audio(themeUrl);
 
 export default function TvPage() {
   return (
-    <GameProvider>
+    <GameProvider role="tv">
       <TvContent />
     </GameProvider>
   );
@@ -23,10 +25,15 @@ function getContent(state?: GameStateDto) {
   switch (state?.phase) {
     case "lobby":
       return <TvLobby />;
+    case "intro":
+      return <TvIntro startedAt={state.stepStartedAt} />;
     case "game":
-      switch (state.plan[state.currentStep].kind) {
+      switch (state.activeStep!.kind) {
         case "jingle":
-          return <TvIntro startedAt={state.stepStartedAt} />;
+        case "trip":
+        case "question":
+        case "closest":
+        case "music":
       }
       return <div>Unknown step</div>;
     case "gameover":
@@ -52,18 +59,22 @@ export function TvContent() {
 
   return (
     <>
-      <div className={styles.tvPage}>
+      <Fullscreen className={styles.tvPage}>
         {showLights && <StageLights />}
-        <div className={styles.content}>{getContent(game.state!)}</div>
-        <div className={styles.players}>
-          {game.state?.players.map((player) => (
-            <div className={styles.player}>
-              <Train score={player.score} />
-              <span className={styles.name}>{player.name}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+        <Stack style={{ width: "100%", height: "100%" }}>
+          <Center className={styles.content} style={{ flex: 1 }}>
+            {getContent(game.state!)}
+          </Center>
+          <Group justify="center" align="stretch" className={styles.players}>
+            {game.state?.players.map((player) => (
+              <Stack align="center">
+                <Train score={player.score} />
+                <span className={styles.playerName}>{player.name}</span>
+              </Stack>
+            ))}
+          </Group>
+        </Stack>
+      </Fullscreen>
     </>
   );
 }

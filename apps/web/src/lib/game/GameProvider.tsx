@@ -1,17 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { GameStateDto } from "@on-track/shared";
+import type { GameStateDto, LoadedProject } from "@on-track/shared";
 import { socket } from "./socket";
 import { GameContext } from "./useGame";
 
 const PLAYER_ID_KEY = "on-track:playerId";
 
-type Props = { children: ReactNode };
+type Props = { role: "host" | "tv" | "player"; children: ReactNode };
 
-export function GameProvider({ children }: Props) {
+export function GameProvider({ role, children }: Props) {
   const [connected, setConnected] = useState<boolean>(false);
-  const [state, setState] = useState<GameStateDto | null>(null);
-  const [playerId, setPlayerId] = useState(() =>
-    localStorage.getItem(PLAYER_ID_KEY),
+  const [state, setState] = useState<GameStateDto>();
+  const [project, setProject] = useState<LoadedProject>();
+  const [playerId, setPlayerId] = useState(
+    () => localStorage.getItem(PLAYER_ID_KEY) ?? undefined,
   );
   const [joined, setJoined] = useState<boolean>(false);
 
@@ -30,20 +31,24 @@ export function GameProvider({ children }: Props) {
       setJoined(true);
     }
 
+    socket.auth = { role };
     socket.on("connect", onConnect);
     socket.on("lobby:joined", onJoined);
     socket.on("game:state", setState);
+    socket.on("game:project", setProject);
     socket.connect();
 
     return () => {
       socket.off("connect", onConnect);
       socket.off("lobby:joined", onJoined);
       socket.off("game:state", setState);
+      socket.off("game:project");
+
       socket.disconnect();
     };
   }, []);
 
-  const currentPlayer = state?.players.find((p) => p.id === playerId) ?? null;
+  const currentPlayer = state?.players.find((p) => p.id === playerId);
 
   return (
     <GameContext.Provider
@@ -54,7 +59,9 @@ export function GameProvider({ children }: Props) {
         playerId,
         currentPlayer,
         socket,
-      }}>
+        project,
+      }}
+    >
       {children}
     </GameContext.Provider>
   );

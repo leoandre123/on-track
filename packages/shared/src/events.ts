@@ -1,23 +1,37 @@
-import type { GameStateDto } from './index.ts'
+import type {
+  GameStateDto,
+  LoadedProject,
+  PlayerStepMessage,
+  Project,
+  ProjectInfo,
+} from "./index.ts";
 
 export interface ServerToClientEvents {
-    //LOBBY
-    "lobby:joined": (playerId: string) => void,
+  //LOBBY
+  "lobby:joined": (playerId: string) => void;
 
-    //GAME
-    "game:state": (state: GameStateDto) => void,
-    "error": (message: string) => void,
+  //GAME
+  "game:state": (state: GameStateDto) => void;
+  "game:project": (state: LoadedProject | undefined) => void;
+
+  error: (message: string) => void;
 }
 
 export interface ClientToServerEvents {
-    //LOBBY
-    "lobby:join": (name: string, playerId: string | null) => void,
-    "lobby:leave": () => void,
-    "lobby:checkPlayer": (playerId: string, reply: (exists: boolean, name?: string) => void) => void
+  //LOBBY
+  "player:join": (name: string, playerId?: string) => void;
+  "player:leave": () => void;
+  "player:checkPlayer": (
+    playerId: string,
+    reply: (exists: boolean, name?: string) => void,
+  ) => void;
+  "player:stepMessage": (msg: PlayerStepMessage) => void;
 
-    //Host
-    "host:start": () => void;
-    "host:advance": () => void;
-    "host:goto": (index: number) => void;
-    "host:reset": (removePlayers: boolean) => void;
+  //Host
+  "host:start": () => void;
+  "host:advance": () => void;
+  "host:goto": (index: number) => void;
+  "host:reset": (removePlayers: boolean) => void;
+  "host:listProjects": (reply: (projects: ProjectInfo[]) => void) => void;
+  "host:loadProject": (projectId: string) => void;
 }

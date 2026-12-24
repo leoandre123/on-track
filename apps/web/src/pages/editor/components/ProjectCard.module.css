@@ -1,0 +1,14 @@
+/* ProjectPickerModal.module.css */
+.card {
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.card:hover {
+  background-color: var(--mantine-color-default-hover);
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.card.active{
+    border-color: var(--mantine-primary-color-filled);
+}

@@ -34,6 +34,7 @@ function App() {
         <Route path="/host" element={<HostPage />} />
         <Route path="/play" element={<PlayPage />} />
         <Route path="/editor" element={<EditorPage />} />
+        <Route path="/editor/:projectId" element={<EditorPage />} />
       </Routes>
     </BrowserRouter>
   );

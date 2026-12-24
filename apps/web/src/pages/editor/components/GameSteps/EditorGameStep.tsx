@@ -1,86 +1,140 @@
-import { Accordion, ActionIcon, Flex, Group, Text } from "@mantine/core";
+import { Accordion, ActionIcon, Group, Stack, Text } from "@mantine/core";
 import type {
   ClosestStep,
   GameStep,
-  JingleStep,
-  MusicStep,
+  GameStepKind,
   QuestionStep,
+  TripStep,
 } from "@on-track/shared";
-import { ArrowDown, ArrowUp, Trash } from "lucide-react";
+import {
+  GripVertical,
+  Map,
+  Music2,
+  Music4,
+  QuestionMark,
+  TrainFront,
+  Trash,
+} from "lucide-react";
 import EditorTripStep from "./EditorTripStep";
+import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
+import EditorQuestionStep from "./EditorQuestionStep";
+import { memo } from "react";
+import EditorClosestStep from "./EditorClosestStep";
+
+type Props = {
+  projectId: string;
+  step: GameStep;
+  //onChanged: (step: GameStep) => void;
+  onUpdate: (id: string, fn: (step: GameStep) => void) => void;
+  onRemove: (id: string) => void;
+  dragHandleProps: DraggableProvidedDragHandleProps | null;
+};
 
 export type EditorStepProps<T extends GameStep> = {
   projectId: string;
   step: T;
-  onChanged: (step: T) => void;
+  //onChanged: (step: T) => void;
+  update: (fn: (step: T) => void) => void;
 };
-export default function EditorGameStep({
+
+export default memo(function EditorGameStep({
   projectId,
   step,
-  onChanged,
-  id,
-}: EditorStepProps<GameStep> & { id: string }) {
+  onUpdate,
+  dragHandleProps,
+  onRemove,
+}: Props) {
+  const update = (fn: (s: GameStep) => void) => onUpdate(step.id, fn);
   return (
-    <Accordion.Item value={id}>
-      <Accordion.Control>
-        <Group>
-          <Text>{step.kind.toUpperCase()}</Text>
-          <div style={{ flex: 1 }}></div>
-          <ActionIcon color="red">
-            <Trash width={"70%"} />
-          </ActionIcon>
-          <Group gap="2px">
-            <ActionIcon>
-              <ArrowUp width={"70%"} />
-            </ActionIcon>
-            <ActionIcon>
-              <ArrowDown width={"70%"} />
-            </ActionIcon>
-          </Group>
-        </Group>
-      </Accordion.Control>
+    <Accordion.Item value={step.id}>
+      <Group wrap="nowrap">
+        <div {...dragHandleProps} style={{ padding: 8, cursor: "grab" }}>
+          <GripVertical size={18} />
+        </div>
+        <Accordion.Control>
+          <StepIcon kind={step.kind} />
+          <Stack>
+            <Text>{GetStepName(step.kind)}</Text>
+            <StepDetails step={step} />
+          </Stack>
+        </Accordion.Control>
+        <ActionIcon color="red" onClick={() => onRemove(step.id)}>
+          <Trash width={"70%"} />
+        </ActionIcon>
+      </Group>
       <Accordion.Panel>
-        {Content({ projectId, step, onChanged })}
+        <StepContent step={step} projectId={projectId} update={update} />
       </Accordion.Panel>
     </Accordion.Item>
   );
+});
+
+export function StepIcon({ kind }: { kind: GameStepKind }) {
+  switch (kind) {
+    case "jingle":
+      return <Music2 />;
+    case "trip":
+      return <TrainFront />;
+    case "question":
+      return <QuestionMark />;
+    case "music":
+      return <Music4 />;
+    case "closest":
+      return <Map />;
+  }
 }
 
-function Content({ projectId, step, onChanged }: EditorStepProps<GameStep>) {
+export function GetStepName(kind: GameStepKind) {
+  switch (kind) {
+    case "jingle":
+      return "Jingle";
+    case "trip":
+      return "Trip";
+    case "question":
+      return "Trip question";
+    case "music":
+      return "Music question";
+    case "closest":
+      return "Closest wins";
+  }
+}
+
+function StepDetails({ step }: { step: GameStep }) {
   switch (step.kind) {
     case "jingle":
-      return Jingle({ projectId, step, onChanged });
+      return <p></p>;
+  }
+}
+
+function StepContent({ projectId, step, update }: EditorStepProps<GameStep>) {
+  switch (step.kind) {
+    case "jingle":
+      return <Text>Jingle</Text>;
     case "trip":
       return (
         <EditorTripStep
           projectId={projectId}
           step={step}
-          onChanged={onChanged}
+          update={update as EditorStepProps<TripStep>["update"]}
         />
       );
     case "question":
-      return Question({ projectId, step, onChanged });
+      return (
+        <EditorQuestionStep
+          projectId={projectId}
+          step={step}
+          update={update as EditorStepProps<QuestionStep>["update"]}
+        />
+      );
     case "music":
-      return Music({ projectId, step, onChanged });
+      return <Text>Music</Text>;
     case "closest":
-      return Closest({ projectId, step, onChanged });
+      return (
+        <EditorClosestStep
+          projectId={projectId}
+          step={step}
+          update={update as EditorStepProps<ClosestStep>["update"]}
+        />
+      );
   }
-}
-
-function Jingle({}: EditorStepProps<JingleStep>) {
-  return (
-    <Flex>
-      <Text>Jingle</Text>
-    </Flex>
-  );
-}
-
-function Question({}: EditorStepProps<QuestionStep>) {
-  return <Text>Question</Text>;
-}
-function Music({}: EditorStepProps<MusicStep>) {
-  return <Text>Music</Text>;
-}
-function Closest({}: EditorStepProps<ClosestStep>) {
-  return <Text>Closest</Text>;
 }
