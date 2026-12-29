@@ -1,17 +1,19 @@
 import {
   INTRO_DURATION_MS,
-  type ActiveStep,
   type ClientToServerEvents,
   type GamePhase,
   type GameStateDto,
+  type HostStepMessage,
   type LoadedProject,
   type Player,
+  type PlayerStepMessage,
   type ServerToClientEvents,
 } from "@on-track/shared";
 import { randomUUID } from "crypto";
 import type { Server } from "socket.io";
 import { loadProject } from "../project";
 import { getSettingsValue, setSettingsValue } from "../settings";
+import { createStepController, type AnyStepController } from "./controllers";
 
 export class Game {
   constructor(server: Server<ClientToServerEvents, ServerToClientEvents>) {
@@ -25,7 +27,8 @@ export class Game {
   projectId?: string;
   phase: GamePhase = "lobby";
   project?: LoadedProject;
-  activeStep?: ActiveStep;
+  stepPhase: "ready" | "running" | "finished" = "ready";
+  activeController?: AnyStepController;
   currentStep = 0;
   stepStartedAt = 0;
   players: Player[] = [];
@@ -60,25 +63,49 @@ export class Game {
   advance() {
     if (!this.project) return;
 
-    if (this.currentStep >= this.project.plan.length - 1) {
-      this.phase = "gameover";
-      this.broadcastState();
-    } else {
-      this.gotoStep(this.currentStep + 1);
+    switch (this.stepPhase) {
+      case "ready":
+        this.stepPhase = "running";
+        break;
+      case "running":
+        this.activeController?.next();
+        break;
+      case "finished":
+        this.gotoStep(this.currentStep + 1);
+        break;
     }
+
+    this.broadcastState();
   }
 
   gotoStep(index: number) {
+    if (this.phase != "game") {
+      this.phase = "game";
+    }
+
+    this.stepPhase = "ready";
     this.currentStep = index;
     this.stepStartedAt = Date.now();
+
+    const config = this.project?.plan[this.currentStep]!;
+
+    this.stepPhase = "ready";
+    this.activeController = createStepController(config, {
+      broadcast: () => this.broadcastState(),
+      addScore: () => {},
+      finish: () => {
+        this.stepPhase = "finished";
+      },
+    });
 
     this.broadcastState();
   }
 
   startStep() {
-    if (!this.activeStep) return;
-    this.activeStep.state.state = "running";
+    if (!this.activeController) return;
 
+    this.stepPhase = "running";
+    this.activeController.start();
     this.broadcastState();
   }
 
@@ -115,20 +142,45 @@ export class Game {
     this.broadcastState();
   }
 
+  playerMessage(stepId: string, playerId: string, msg: PlayerStepMessage) {
+    const c = this.activeController;
+    if (!c || c.step.config.id !== stepId || c.step.kind !== msg.kind) return;
+    (c.playerMessage as (id: string, m: PlayerStepMessage) => void).call(
+      c,
+      playerId,
+      msg,
+    );
+  }
+  hostMessage(stepId: string, msg: HostStepMessage) {
+    const c = this.activeController;
+    if (!c || c.step.config.id !== stepId || c.step.kind !== msg.kind) return;
+    (c.hostMessage as (m: HostStepMessage) => void).call(c, msg);
+  }
+
   getState(): GameStateDto {
     return {
-      //projectId: this.projectId,
       currentStep: this.currentStep,
       phase: this.phase,
-      //plan: this.project?.plan ?? [],
-      //project: this.project,
       players: this.players,
       stepStartedAt: this.stepStartedAt,
-      activeStep: this.activeStep,
+      activeStep: this.activeController?.step,
+      stepPhase: this.stepPhase,
     };
   }
 
+  private lastSent = 0;
+  private pending?: NodeJS.Timeout;
+
   broadcastState() {
+    if (this.pending) return;
+    const wait = 100 - (Date.now() - this.lastSent); //TODO: move into constant
+    if (wait <= 0) return this.flushState();
+    this.pending = setTimeout(() => this.flushState(), wait);
+  }
+
+  flushState() {
+    this.pending = undefined;
+    this.lastSent = Date.now();
     this.server.emit("game:state", this.getState());
   }
 }

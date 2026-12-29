@@ -1,12 +1,4 @@
-import {
-  Button,
-  Divider,
-  Group,
-  Modal,
-  Stack,
-  Text,
-  TextInput,
-} from "@mantine/core";
+import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
 import type { ProjectInfo } from "@on-track/shared";
 import { useState } from "react";
 import ProjectCard from "./ProjectCard";

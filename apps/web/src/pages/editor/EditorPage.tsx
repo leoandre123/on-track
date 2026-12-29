@@ -134,13 +134,7 @@ function EditorContent() {
 }
 
 function AddStepDialog(onPick: (kind: GameStepKind) => void) {
-  const kinds: GameStepKind[] = [
-    "trip",
-    "question",
-    "music",
-    "closest",
-    "jingle",
-  ];
+  const kinds: GameStepKind[] = ["trip", "question", "music", "closest"];
   return (
     <Group>
       {kinds.map((k) => (

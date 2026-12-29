@@ -1,5 +1,5 @@
 import type { GameStep, GameStepKind } from "@on-track/shared";
-import { Map, Music2, QuestionMark, TrainHighSpeed } from "lucide-react";
+import { Map, QuestionMark, TrainHighSpeed } from "lucide-react";
 import { useNow } from "../../../lib/useNow";
 import { Card, Group, Text } from "@mantine/core";
 
@@ -41,8 +41,6 @@ function formatTime(seconds: number) {
 
 function StepIcon({ kind }: { kind: GameStepKind }) {
   switch (kind) {
-    case "jingle":
-      return <Music2 />;
     case "trip":
       return <TrainHighSpeed />;
     case "closest":
@@ -54,8 +52,6 @@ function StepIcon({ kind }: { kind: GameStepKind }) {
 
 function getDetails(step: GameStep): string {
   switch (step.kind) {
-    case "jingle":
-      return step.type;
     case "trip":
       return step.destination;
     case "closest":

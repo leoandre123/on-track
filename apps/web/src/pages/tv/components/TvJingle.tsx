@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import themeUrl from "../../../assets/theme.mp3";
 import StageLights from "../components/StageLights";
+import TimedAudio from "@/pages/tv/components/TimedAudio";
 
 type Props = { startedAt: number };
 
@@ -8,23 +9,19 @@ export default function TvIntro({ startedAt }: Props) {
   const [light, setLight] = useState(() => sample(0));
 
   useEffect(() => {
-    const audio = new Audio(themeUrl);
-    // Resume at the right spot if the TV reloads mid-song.
-    audio.currentTime = Math.max(0, (Date.now() - startedAt) / 1000);
-    audio.play().catch(console.error);
-
     let frame = requestAnimationFrame(function tick() {
-      setLight(sample(audio.currentTime));
+      setLight(sample((Date.now() - startedAt) / 1000));
       frame = requestAnimationFrame(tick);
     });
-
-    return () => {
-      audio.pause();
-    };
+    return () => cancelAnimationFrame(frame);
   }, [startedAt]);
 
   return (
     <>
+      <TimedAudio
+        url={themeUrl}
+        playback={{ anchor: 0, isRunning: true, startedAt: startedAt }}
+      />
       <StageLights dim={light.dim} strength={light.strength} />
     </>
   );

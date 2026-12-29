@@ -36,6 +36,10 @@ export function GameProvider({ role, children }: Props) {
     socket.on("lobby:joined", onJoined);
     socket.on("game:state", setState);
     socket.on("game:project", setProject);
+    socket.on("disconnect", () => {
+      setConnected(false);
+      setJoined(false);
+    });
     socket.connect();
 
     return () => {
@@ -43,6 +47,7 @@ export function GameProvider({ role, children }: Props) {
       socket.off("lobby:joined", onJoined);
       socket.off("game:state", setState);
       socket.off("game:project");
+      socket.off("disconnect");
 
       socket.disconnect();
     };

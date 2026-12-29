@@ -9,7 +9,6 @@ import type {
 import {
   GripVertical,
   Map,
-  Music2,
   Music4,
   QuestionMark,
   TrainFront,
@@ -71,8 +70,6 @@ export default memo(function EditorGameStep({
 
 export function StepIcon({ kind }: { kind: GameStepKind }) {
   switch (kind) {
-    case "jingle":
-      return <Music2 />;
     case "trip":
       return <TrainFront />;
     case "question":
@@ -86,8 +83,6 @@ export function StepIcon({ kind }: { kind: GameStepKind }) {
 
 export function GetStepName(kind: GameStepKind) {
   switch (kind) {
-    case "jingle":
-      return "Jingle";
     case "trip":
       return "Trip";
     case "question":
@@ -100,16 +95,13 @@ export function GetStepName(kind: GameStepKind) {
 }
 
 function StepDetails({ step }: { step: GameStep }) {
+  return <p></p>;
   switch (step.kind) {
-    case "jingle":
-      return <p></p>;
   }
 }
 
 function StepContent({ projectId, step, update }: EditorStepProps<GameStep>) {
   switch (step.kind) {
-    case "jingle":
-      return <Text>Jingle</Text>;
     case "trip":
       return (
         <EditorTripStep

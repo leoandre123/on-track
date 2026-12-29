@@ -1,10 +1,4 @@
-import type {
-  GameStateDto,
-  LoadedProject,
-  PlayerStepMessage,
-  Project,
-  ProjectInfo,
-} from "./index.ts";
+import type { GameStateDto, LoadedProject, ProjectInfo } from "./index.ts";
 
 export interface ServerToClientEvents {
   //LOBBY
@@ -25,7 +19,7 @@ export interface ClientToServerEvents {
     playerId: string,
     reply: (exists: boolean, name?: string) => void,
   ) => void;
-  "player:stepMessage": (msg: PlayerStepMessage) => void;
+  "player:stepMessage": (stepId: string, msg: PlayerStepMessage) => void;
 
   //Host
   "host:start": () => void;
@@ -34,4 +28,23 @@ export interface ClientToServerEvents {
   "host:reset": (removePlayers: boolean) => void;
   "host:listProjects": (reply: (projects: ProjectInfo[]) => void) => void;
   "host:loadProject": (projectId: string) => void;
+  "host:stepMessage": (stepId: string, msg: HostStepMessage) => void;
 }
+
+export type PlayerStepMessage =
+  | { kind: "trip"; type: "brake" }
+  | { kind: "trip"; type: "guess"; answer: string }
+  | { kind: "questions"; type: "guess"; answers: string[] };
+
+export type HostStepMessage =
+  | { kind: "trip"; type: "pause" }
+  | { kind: "trip"; type: "resume" }
+  | { kind: "trip"; type: "startClue"; index: number }
+  | { kind: "trip"; type: "markAnswer"; playerId: string; correct: boolean }
+  | {
+      kind: "question";
+      type: "markAnswer";
+      playerId: string;
+      qIdx: number;
+      correct: boolean;
+    };

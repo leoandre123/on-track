@@ -126,8 +126,6 @@ function newStep(kind: GameStepKind): GameStep {
   };
 
   switch (kind) {
-    case "jingle":
-      return { ...base, kind: "jingle", type: "intro" };
     case "trip":
       return {
         ...base,

@@ -2,18 +2,32 @@ import styles from "./HostPage.module.css";
 import { GameProvider } from "../../lib/game/GameProvider";
 import { useGame } from "../../lib/game/useGame";
 import GameStep from "./components/GameStep";
-import type { Player } from "@on-track/shared";
-import { AppShell, Box, Button, MantineProvider, Stack } from "@mantine/core";
+import {
+  AppShell,
+  Box,
+  Button,
+  Divider,
+  Group,
+  MantineProvider,
+  Stack,
+  Text,
+} from "@mantine/core";
 import PlayerCard from "@/pages/host/components/PlayerCard";
 import LobbyContent from "@/pages/host/LobbyContent";
+import type { GameStepKind } from "@on-track/shared";
+import TripContent from "@/pages/host/steps/TripContent";
+import { ModalsProvider } from "@mantine/modals";
+import QuestionsContent from "@/pages/host/steps/QuestionsContent";
 
 export default function HostPage() {
   return (
     <>
       <MantineProvider forceColorScheme="dark">
-        <GameProvider role="host">
-          <HostContent />
-        </GameProvider>
+        <ModalsProvider>
+          <GameProvider role="host">
+            <HostContent />
+          </GameProvider>
+        </ModalsProvider>
       </MantineProvider>
     </>
   );
@@ -79,17 +93,44 @@ export function HostContent() {
           </Stack>
         )}
       </AppShell.Navbar>
-      <AppShell.Main display="flex" style={{ flexDirection: "column" }}>
+      <AppShell.Main
+        display="flex"
+        style={{ flexDirection: "column", gap: "1rem" }}
+      >
         {game.state?.phase == "lobby" && <LobbyContent />}
+        {game.state?.phase == "game" && (
+          <>
+            <Group>
+              <Text>State: {game.state.stepPhase}</Text>
+            </Group>
+            <Divider />
+            <Box flex={1}>
+              <GameContent kind={game.state.activeStep!.kind} />
+            </Box>
+          </>
+        )}
+        <Button onClick={advance}>Advance</Button>
       </AppShell.Main>
       <AppShell.Aside p="md">
         <h3>Players</h3>
         <div className={styles.players}>
           {game.state.players.map((p) => (
-            <PlayerCard player={p} />
+            <PlayerCard player={p} onKick={() => {}} />
           ))}
         </div>
       </AppShell.Aside>
     </AppShell>
   );
+}
+
+function GameContent({ kind }: { kind: GameStepKind }) {
+  switch (kind) {
+    case "trip":
+      return <TripContent />;
+    case "question":
+      return <QuestionsContent />;
+    case "closest":
+    case "music":
+      return <p>??????</p>;
+  }
 }

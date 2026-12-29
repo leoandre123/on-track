@@ -2,13 +2,19 @@ import { useEffect, useState } from "react";
 import { GameProvider } from "../../lib/game/GameProvider";
 import { useGame } from "../../lib/game/useGame";
 import styles from "./PlayPage.module.css";
+import { Box, Group, MantineProvider, Paper, Stack, Text } from "@mantine/core";
+import type { GameStepKind } from "@on-track/shared";
+import TripContent from "@/pages/play/steps/TripContent";
+import QuestionsContent from "@/pages/play/steps/QuestionsContent";
 
 export default function PlayPage() {
   return (
     <>
-      <GameProvider role="player">
-        <PlayContent />
-      </GameProvider>
+      <MantineProvider forceColorScheme="dark">
+        <GameProvider role="player">
+          <PlayContent />
+        </GameProvider>
+      </MantineProvider>
     </>
   );
 }
@@ -82,9 +88,42 @@ export function PlayContent() {
 
   return (
     <>
-      <div className="play-page">
-        <h1>Play</h1>
-      </div>
+      <Stack h="100dvh">
+        <Paper
+          shadow="sm"
+          bg="var(--mantine-color-default)"
+          h="4rem"
+          bdrs={0}
+          p="sm"
+        >
+          <Group h="100%">
+            <Text>{game.currentPlayer?.name}</Text>
+            {game.state?.phase == "game" && (
+              <Text>({game.state.activeStep?.kind})</Text>
+            )}
+            <Box flex={1} />
+            <Text>{game.currentPlayer?.score}</Text>
+          </Group>
+        </Paper>
+        <Box flex={1}>
+          {game.state?.phase == "game" && (
+            <StepContent kind={game.state.activeStep!.kind} />
+          )}
+        </Box>
+      </Stack>
     </>
   );
+}
+
+function StepContent({ kind }: { kind: GameStepKind }) {
+  switch (kind) {
+    case "trip":
+      return <TripContent />;
+    case "question":
+      return <QuestionsContent />;
+    case "closest":
+      return <Stack>2</Stack>;
+    case "music":
+      return <Stack>3</Stack>;
+  }
 }

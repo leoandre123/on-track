@@ -1,69 +1,63 @@
-import type { GamePhase, GameStateDto } from "@on-track/shared";
+import type { GameStateDto } from "@on-track/shared";
 import { GameProvider } from "../../lib/game/GameProvider";
 import { useGame } from "../../lib/game/useGame";
 import TvLobby from "./TvLobby";
 import styles from "./TvPage.module.css";
-import { useState } from "react";
-import StageLights from "./components/StageLights";
 import Train from "./components/Train";
-import themeUrl from "../../assets/theme.mp3";
 import TvIntro from "./components/TvJingle";
 import { Fullscreen } from "@/components/layout/Fullscreen";
 import { Center, Group, Stack } from "@/components/layout/Flex";
+import { useSoundUnlocked } from "@/lib/useSoundUnlocked";
+import TvTrip from "@/pages/tv/TvTrip";
+import { MantineProvider } from "@mantine/core";
+import TvTitle from "@/pages/tv/components/TvTitle";
+import { AnimatePresence, motion } from "motion/react";
 
-const theme = new Audio(themeUrl);
+//const theme = new Audio(themeUrl);
 
 export default function TvPage() {
   return (
-    <GameProvider role="tv">
-      <TvContent />
-    </GameProvider>
+    <MantineProvider forceColorScheme="dark">
+      <GameProvider role="tv">
+        <TvContent />
+      </GameProvider>
+    </MantineProvider>
   );
-}
-
-function getContent(state?: GameStateDto) {
-  switch (state?.phase) {
-    case "lobby":
-      return <TvLobby />;
-    case "intro":
-      return <TvIntro startedAt={state.stepStartedAt} />;
-    case "game":
-      switch (state.activeStep!.kind) {
-        case "jingle":
-        case "trip":
-        case "question":
-        case "closest":
-        case "music":
-      }
-      return <div>Unknown step</div>;
-    case "gameover":
-    default:
-      return <div>Unknown phase</div>;
-  }
 }
 
 export function TvContent() {
   const game = useGame();
+  //const [showLights, setShowLights] = useState(false);
+  const soundOk = useSoundUnlocked();
 
-  const [showLights, setShowLights] = useState(false);
-
-  function playTheme() {
-    setShowLights(true);
-
-    theme.onended = () => {
-      setShowLights(false);
-      theme.onended = null;
-    };
-    theme.play();
+  //function playTheme() {
+  //  setShowLights(true);
+  //
+  //  theme.onended = () => {
+  //    setShowLights(false);
+  //    theme.onended = null;
+  //  };
+  //  theme.play();
+  //}
+  //
+  if (!soundOk) {
+    return (
+      <div
+        className={styles.unlock}
+        onClick={() => document.documentElement.requestFullscreen?.()}
+      >
+        Click to start
+      </div>
+    );
   }
 
   return (
     <>
       <Fullscreen className={styles.tvPage}>
-        {showLights && <StageLights />}
+        {/*showLights && <StageLights />*/}
         <Stack style={{ width: "100%", height: "100%" }}>
           <Center className={styles.content} style={{ flex: 1 }}>
-            {getContent(game.state!)}
+            <MainContent state={game.state} />
           </Center>
           <Group justify="center" align="stretch" className={styles.players}>
             {game.state?.players.map((player) => (
@@ -77,4 +71,45 @@ export function TvContent() {
       </Fullscreen>
     </>
   );
+}
+
+function MainContent({ state }: { state?: GameStateDto }) {
+  switch (state?.phase) {
+    case "lobby":
+      return (
+        <AnimatePresence>
+          <motion.div
+            key="lobby"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <TvLobby />
+          </motion.div>
+        </AnimatePresence>
+      );
+    case "intro":
+      return <TvIntro startedAt={state.stepStartedAt} />;
+    case "game":
+      switch (state.stepPhase) {
+        case "ready":
+          return <TvTitle>{state.activeStep!.kind.toUpperCase()}</TvTitle>;
+        case "running":
+          switch (state.activeStep!.kind) {
+            case "trip":
+              return <TvTrip />;
+            case "question":
+            case "closest":
+            case "music":
+          }
+          return <div>Unknown step</div>;
+        case "finished":
+          return <p>RESULTS</p>;
+      }
+
+    case "gameover":
+    default:
+      return <div>Unknown phase</div>;
+  }
 }

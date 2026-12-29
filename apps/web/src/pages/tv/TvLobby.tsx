@@ -1,14 +1,8 @@
 import styles from "./TvLobby.module.css";
 import { QRCodeSVG } from "qrcode.react";
-import themeUrl from "../../assets/theme.mp3";
-import { useGame } from "../../lib/game/useGame";
 import { Stack } from "@/components/layout/Flex";
 
-const theme = new Audio(themeUrl);
-
 export default function TvLobby() {
-  const game = useGame();
-
   const joinUrl = `${window.location.origin}/play`;
 
   return (

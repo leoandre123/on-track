@@ -1,4 +1,4 @@
-import type { TripStep } from "@on-track/shared";
+import { DEFAULT_TRIP_DURATION_MS, type TripStep } from "@on-track/shared";
 import { Stack, TextInput, Text, Group } from "@mantine/core";
 import { MediaDrop } from "../MediaDrop";
 import type { EditorStepProps } from "./EditorGameStep";
@@ -35,16 +35,16 @@ export default function EditorTripStep({
       </Group>
       <Group grow>
         <TextInput
-          label={`Trip duration (${(step.lengthSeconds ?? 180) / step.clues.length}s per hint)`}
+          label={`Trip duration (${(step.lengthMs ?? DEFAULT_TRIP_DURATION_MS) / 1000 / step.clues.length}s per hint)`}
           type="number"
-          value={step.lengthSeconds}
-          placeholder="180"
+          value={step.lengthMs ? step.lengthMs / 1000 : undefined}
+          placeholder={`${DEFAULT_TRIP_DURATION_MS / 1000}`}
           rightSection="s"
           onChange={(e) => {
             const value = e.currentTarget.value;
             const dur = value.length == 0 ? undefined : Number.parseInt(value);
             update((s) => {
-              s.lengthSeconds = dur;
+              s.lengthMs = dur ? Math.max(dur * 1000, 0) : undefined;
             });
           }}
         />
@@ -67,13 +67,18 @@ export default function EditorTripStep({
               label="Pts."
               type="number"
               value={clue.points}
-              onChange={(e) => {}}
+              onChange={() => {}}
               w="4rem"
             />
             <TextInput
-              label="Video URL"
+              label="Text"
               value={clue.text}
-              onChange={(e) => {}}
+              onChange={(e) => {
+                const val = e.currentTarget.value;
+                update((s) => {
+                  s.clues[i].text = val;
+                });
+              }}
               flex={1}
             />
           </Group>

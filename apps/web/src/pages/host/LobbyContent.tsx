@@ -7,6 +7,7 @@ import {
   Divider,
   Flex,
   Group,
+  Modal,
   Stack,
 } from "@mantine/core";
 import type { ProjectInfo } from "@on-track/shared";
@@ -15,6 +16,7 @@ import { useEffect, useState } from "react";
 export default function LobbyContent() {
   const game = useGame();
   const [projects, setProjects] = useState<ProjectInfo[]>([]);
+  const [isSwitchingProject, setIsSwitchingProject] = useState(false);
 
   function startGame() {
     if (game.state?.phase == "lobby") game.socket.emit("host:start");
@@ -24,44 +26,68 @@ export default function LobbyContent() {
   }
   function loadProject(projectId: string) {
     game.socket.emit("host:loadProject", projectId);
+    setIsSwitchingProject(false);
   }
 
   useEffect(() => {
     getProjects();
   }, []);
 
-  if (!game.state?.projectId || !game.state.project) {
-    return (
+  return (
+    <>
+      {game.project && (
+        <Stack flex={1} h="100%">
+          <Group>
+            <ProjectCard
+              project={{
+                name: game.project.settings.name,
+                id: game.project.id,
+              }}
+              onClick={() => setIsSwitchingProject(true)}
+            />
+          </Group>
+          <Divider />
+          <Box flex={1} />
+          <Button size="xl" color="green" onClick={startGame}>
+            Start Game
+          </Button>
+        </Stack>
+      )}
+      <SelectProjectModal
+        projects={projects}
+        opened={isSwitchingProject || !game.project}
+        onClose={() => setIsSwitchingProject(false)}
+        onSelected={loadProject}
+      />
+    </>
+  );
+}
+
+function SelectProjectModal({
+  projects,
+  opened,
+  onClose,
+  onSelected,
+}: {
+  projects: ProjectInfo[];
+  opened: boolean;
+  onClose: () => void;
+  onSelected: (projectId: string) => void;
+}) {
+  return (
+    <Modal onClose={onClose} opened={opened}>
       <Center flex={1}>
         <Flex>
           {projects.map((proj) => (
             <ProjectCard
               project={proj}
               onClick={() => {
-                loadProject(proj.id);
+                onSelected(proj.id);
               }}
             />
           ))}
         </Flex>
       </Center>
-    );
-  }
-
-  return (
-    <Stack flex={1} h="100%">
-      <Group>
-        <ProjectCard
-          project={{
-            name: game.state.project.settings.name,
-            id: game.state.projectId,
-          }}
-        />
-      </Group>
-      <Divider />
-      <Box flex={1} />
-      <Button size="xl" color="green" onClick={startGame}>
-        Start Game
-      </Button>
-    </Stack>
+    </Modal>
   );
 }

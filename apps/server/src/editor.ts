@@ -9,7 +9,7 @@ import multer from "multer";
 import { extname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { getProjectDir, isFilenameSafe } from "./paths";
-import type { Project } from "@on-track/shared";
+import type { LoadedProject } from "@on-track/shared";
 import { mkdir } from "node:fs/promises";
 
 const upload = multer({
@@ -47,7 +47,10 @@ export function setupEditorApi(app: Express) {
   });
 
   app.put("/api/projects/:id", async (req, res) => {
-    const success = await updateProject(req.params.id, req.body as Project);
+    const success = await updateProject(
+      req.params.id,
+      req.body as LoadedProject,
+    );
     if (success) {
       res.sendStatus(200);
     } else {

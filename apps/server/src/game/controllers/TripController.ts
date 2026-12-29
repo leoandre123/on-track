@@ -1,16 +1,37 @@
 import {
   DEFAULT_TRIP_DURATION_MS,
   type ActiveStepOf,
-  type PlayerStepMessage,
   type TripStep,
 } from "@on-track/shared";
-import type { PlayerStepMessageOf, StepController } from "../types";
+import type {
+  StepController,
+  StepContext,
+  PlayerStepMessageOf,
+  HostStepMessageOf,
+} from ".";
 
 export class TripController implements StepController<"trip"> {
   step: ActiveStepOf<"trip">;
   finishedTimer?: NodeJS.Timeout;
+  ctx: StepContext;
 
-  constructor(config: TripStep) {
+  get tripLength() {
+    return this.step.config.lengthMs ?? DEFAULT_TRIP_DURATION_MS;
+  }
+  get currentMs() {
+    const p = this.step.state.playback;
+    return p.isRunning ? p.anchor + (Date.now() - p.startedAt) : p.anchor;
+  }
+
+  get currentClue() {
+    const msPerClue = this.tripLength / this.step.config.clues.length;
+    return Math.min(
+      Math.floor(this.currentMs / msPerClue),
+      this.step.config.clues.length - 1,
+    );
+  }
+
+  constructor(config: TripStep, ctx: StepContext) {
     this.step = {
       kind: "trip",
       config: config,
@@ -21,21 +42,60 @@ export class TripController implements StepController<"trip"> {
           startedAt: 0,
           isRunning: false,
         },
-        state: "ready",
+        answers: {},
+        tripPhase: "trip",
       },
     };
+    this.ctx = ctx;
   }
+
   playerMessage(playerId: string, msg: PlayerStepMessageOf<"trip">): void {
+    console.log("Player message");
     switch (msg.type) {
       case "brake":
         break;
       case "guess":
+        this.guess(playerId, msg.answer);
         break;
     }
   }
 
+  guess(playerId: string, answer: string) {
+    if (this.step.state.answers[playerId]) return;
+    this.step.state.answers[playerId] = {
+      answer: answer,
+      atMs: this.currentMs,
+      points: this.step.config.clues[this.currentClue]?.points ?? 0,
+      accepted:
+        answer.toLowerCase() ==
+        this.step.config.destination.toLocaleLowerCase(),
+    };
+    this.ctx.broadcast();
+  }
+
+  markAnswer(playerId: string, correct: boolean) {
+    this.step.state.answers[playerId].accepted = correct;
+    this.ctx.broadcast();
+  }
+
+  hostMessage(msg: HostStepMessageOf<"trip">): void {
+    switch (msg.type) {
+      case "pause":
+        this.pause();
+        break;
+      case "resume":
+        this.resume();
+        break;
+      case "startClue":
+        break;
+      case "markAnswer": {
+        this.markAnswer(msg.playerId, msg.correct);
+      }
+    }
+  }
+
   start(): void {
-    this.step.state.state = "running";
+    this.step.state.tripPhase = "trip";
     this.step.state.playback.anchor = 0;
     this.step.state.playback.startedAt = Date.now();
     this.step.state.playback.isRunning = true;
@@ -43,6 +103,8 @@ export class TripController implements StepController<"trip"> {
     const timeLeft = this.step.config.lengthMs ?? DEFAULT_TRIP_DURATION_MS;
 
     this.finishedTimer = setTimeout(() => this.onTripFinished(), timeLeft);
+
+    this.ctx.broadcast();
   }
 
   pause() {
@@ -50,6 +112,8 @@ export class TripController implements StepController<"trip"> {
       Date.now() - this.step.state.playback.startedAt;
     this.step.state.playback.isRunning = false;
     clearTimeout(this.finishedTimer);
+
+    this.ctx.broadcast();
   }
   resume() {
     this.step.state.playback.startedAt = Date.now();
@@ -59,12 +123,20 @@ export class TripController implements StepController<"trip"> {
       (this.step.config.lengthMs ?? DEFAULT_TRIP_DURATION_MS) -
       this.step.state.playback.anchor;
     this.finishedTimer = setTimeout(() => this.onTripFinished(), timeLeft);
+
+    this.ctx.broadcast();
   }
 
   onTripFinished() {
-    this.step.state.state = "finished";
+    this.step.state.tripPhase = "finished";
+    this.step.state.playback.anchor +=
+      Date.now() - this.step.state.playback.startedAt;
+    this.step.state.playback.isRunning = false;
+
+    this.ctx.broadcast();
   }
 
-  next(): void {}
-  dispose(): void {}
+  next(): void {
+    console.log("NEXT!!");
+  }
 }

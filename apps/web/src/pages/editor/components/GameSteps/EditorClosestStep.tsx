@@ -1,5 +1,5 @@
 import type { ClosestStep } from "@on-track/shared";
-import { Group, Stack, TextInput } from "@mantine/core";
+import { Group, Stack } from "@mantine/core";
 import type { EditorStepProps } from "./EditorGameStep";
 import { MediaDrop } from "../MediaDrop";
 import { WorldMap } from "../../../../components/WorldMap";

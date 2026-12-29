@@ -1,4 +1,4 @@
-import type { MusicStep, QuestionStep } from "@on-track/shared";
+import type { MusicStep } from "@on-track/shared";
 import { Stack, TextInput, Group, Textarea } from "@mantine/core";
 import type { EditorStepProps } from "./EditorGameStep";
 import { MediaDrop } from "../MediaDrop";
@@ -10,7 +10,11 @@ export default function EditorTripStep({
 }: EditorStepProps<MusicStep>) {
   return (
     <Stack gap="sm">
-      <MediaDrop projectId={projectId} accept={[]} onUploaded={() => {}} />
+      <MediaDrop
+        projectId={projectId}
+        mediaKind={"AUDIO"}
+        onUploaded={() => {}}
+      />
       <Stack>
         {step.questions?.map((q, i) => (
           <Group>

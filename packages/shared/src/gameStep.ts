@@ -1,4 +1,5 @@
 import type { LonLat } from "./geo.ts";
+import type { PlaybackState } from "./playback.ts";
 
 export interface Question {
   img?: string;
@@ -11,16 +12,13 @@ export interface GameStepBase {
   notes: string;
 }
 
-export interface JingleStep extends GameStepBase {
-  kind: "jingle";
-  type: "intro" | "middle";
-}
+export type TripClue = { points: number; text: string };
 export interface TripStep extends GameStepBase {
   kind: "trip";
   destination: string;
   videoUrl: string;
   destinationCoords: LonLat;
-  clues: { points: number; text: string }[];
+  clues: TripClue[];
 
   lengthMs?: number;
 }
@@ -38,50 +36,46 @@ export interface MusicStep extends GameStepBase {
   questions: Question[];
 }
 
-export type GameStep =
-  | JingleStep
-  | TripStep
-  | QuestionStep
-  | ClosestStep
-  | MusicStep;
+export type GameStep = TripStep | QuestionStep | ClosestStep | MusicStep;
 
 export type GameStepKind = GameStep["kind"];
 
-export interface StepStateBase {
-  state: "ready" | "running" | "finished";
-}
+export type TripAnswer = {
+  answer: string;
+  atMs: number;
+  points: number;
+  accepted?: boolean;
+};
 
-export interface PlaybackState {
-  isRunning: boolean;
-  startedAt: number;
-  anchor: number;
-}
+export type QuestionsAnswer = {
+  kind: "normal";
+  answer: string;
+  accepted: boolean;
+};
 
-export interface JingleStepState extends StepStateBase {
-  kind: "jingle";
-  startedAt: number;
-}
-export interface TripStepState extends StepStateBase {
+export interface TripStepState {
   kind: "trip";
+  tripPhase: "trip" | "finished";
   playback: PlaybackState;
+  answers: Record<string, TripAnswer>;
 }
-export interface QuestionStepState extends StepStateBase {
+export interface QuestionStepState {
   kind: "question";
   playback: PlaybackState;
+  answers: Record<string, QuestionsAnswer[]>;
 }
-export interface ClosestStepState extends StepStateBase {
+export interface ClosestStepState {
   kind: "closest";
   index: number;
   round: "ready" | "playing" | "timeup" | "result";
   playback: PlaybackState;
 }
-export interface MusicStepState extends StepStateBase {
+export interface MusicStepState {
   kind: "music";
   playback: PlaybackState;
 }
 
 export type GameStepState =
-  | JingleStepState
   | TripStepState
   | QuestionStepState
   | ClosestStepState
@@ -99,7 +93,3 @@ export type ActiveStepOf<K extends GameStepKind> = Extract<
   ActiveStep,
   { kind: K }
 >;
-
-export type PlayerStepMessage =
-  | { kind: "trip"; type: "brake" }
-  | { kind: "trip"; type: "guess"; answer: string };

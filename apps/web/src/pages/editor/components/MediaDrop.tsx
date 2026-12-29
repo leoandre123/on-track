@@ -1,8 +1,8 @@
-import { Box, Button, Center, Group, Paper, Stack, Text } from "@mantine/core";
+import { Button, Center, Group, Stack, Text } from "@mantine/core";
 import { Dropzone, IMAGE_MIME_TYPE } from "@mantine/dropzone";
 import { useState } from "react";
 import { getMediaUrl, uploadMedia } from "../../../lib/api/media";
-import { Upload, VideoIcon } from "lucide-react";
+import { Upload } from "lucide-react";
 import type { MediaKind } from "@on-track/shared";
 import MediaPreview from "../../../components/MediaPreview";
 import "@mantine/core/styles.css";
@@ -23,7 +23,7 @@ const ACCEPT: Record<MediaKind, string[]> = {
 };
 
 export function MediaDrop({ projectId, mediaKind, value, onUploaded }: Props) {
-  const [progress, setProgress] = useState<number | null>(null);
+  const [_progress, setProgress] = useState<number | null>(null);
   const openRef = useRef<() => void>(null);
 
   async function handleDrop(files: File[]) {

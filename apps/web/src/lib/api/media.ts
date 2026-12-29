@@ -24,3 +24,7 @@ export function uploadMedia(
 export function getMediaUrl(projectId: string, fileId: string) {
   return `/api/projects/${encodeURIComponent(projectId)}/media/${fileId}`;
 }
+
+export function getActiveGameMediaUrl(fileId: string) {
+  return `/api/media/${fileId}`;
+}
