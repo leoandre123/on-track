@@ -16,6 +16,7 @@ import { getSettingsValue, setSettingsValue } from "../settings";
 import { createStepController, type AnyStepController } from "./controllers";
 
 export class Game {
+
   constructor(server: Server<ClientToServerEvents, ServerToClientEvents>) {
     this.server = server;
 
@@ -56,6 +57,7 @@ export class Game {
   onIntroDone() {
     if (this.phase !== "intro") return;
     clearTimeout(this.timer);
+    this.timer = undefined;
     this.phase = "game";
     this.gotoStep(0);
   }
@@ -63,19 +65,29 @@ export class Game {
   advance() {
     if (!this.project) return;
 
-    switch (this.stepPhase) {
-      case "ready":
-        this.stepPhase = "running";
-        break;
-      case "running":
-        this.activeController?.next();
-        break;
-      case "finished":
-        this.gotoStep(this.currentStep + 1);
-        break;
-    }
+    switch (this.phase) {
+      case "lobby": this.start(); break;
+      case "intro": this.onIntroDone(); break;
+      case "game":
+        switch (this.stepPhase) {
+          case "ready":
+            this.stepPhase = "running";
+            this.activeController?.start();
+            break;
+          case "running":
+            this.activeController?.next();
+            break;
+          case "finished":
+            if (this.currentStep >= this.project?.plan.length - 1) {
+              this.onGameOver();
+            } else {
+              this.gotoStep(this.currentStep + 1);
+            }
 
-    this.broadcastState();
+            break;
+        } break;
+      case "gameover": break;
+    }
   }
 
   gotoStep(index: number) {
@@ -92,9 +104,10 @@ export class Game {
     this.stepPhase = "ready";
     this.activeController = createStepController(config, {
       broadcast: () => this.broadcastState(),
-      addScore: () => {},
+      addScore: (playerId, pts) => this.addScore(playerId, pts),
       finish: () => {
         this.stepPhase = "finished";
+        this.broadcastState();
       },
     });
 
@@ -121,6 +134,13 @@ export class Game {
     this.broadcastState();
   }
 
+  onGameOver() {
+    if (this.phase !== "game") return;
+    this.phase = "gameover";
+
+    this.broadcastState();
+  }
+
   addPlayer(name: string, playerId?: string): string {
     let player: Player | undefined;
 
@@ -135,6 +155,12 @@ export class Game {
 
     this.broadcastState();
     return player.id;
+  }
+  addScore(playerId: string, pts: number) {
+    const player = this.players.find(p => p.id == playerId);
+    if (player) player.score += pts;
+
+    this.broadcastState();
   }
 
   removePlayer(playerId: string) {

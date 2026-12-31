@@ -3,7 +3,7 @@ import { formatLatLon, parseLatLon, type LonLat } from "@on-track/shared";
 import { useState, useEffect } from "react";
 
 type Props = {
-  value: LonLat | null;
+  value?: LonLat | null;
   onChange: (value: LonLat) => void;
 };
 

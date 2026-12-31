@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import themeUrl from "../../../assets/theme.mp3";
 import StageLights from "../components/StageLights";
-import TimedAudio from "@/pages/tv/components/TimedAudio";
+import SyncedAudio from "@/pages/tv/components/SyncedAudio";
 
 type Props = { startedAt: number };
 
@@ -18,7 +18,7 @@ export default function TvIntro({ startedAt }: Props) {
 
   return (
     <>
-      <TimedAudio
+      <SyncedAudio
         url={themeUrl}
         playback={{ anchor: 0, isRunning: true, startedAt: startedAt }}
       />

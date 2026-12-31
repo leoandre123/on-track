@@ -1,7 +1,6 @@
-import styles from "./HostPage.module.css";
 import { GameProvider } from "../../lib/game/GameProvider";
 import { useGame } from "../../lib/game/useGame";
-import GameStep from "./components/GameStep";
+import GameStep, { JingleStep, LobbyStep } from "./components/GameStep";
 import {
   AppShell,
   Box,
@@ -18,6 +17,7 @@ import type { GameStepKind } from "@on-track/shared";
 import TripContent from "@/pages/host/steps/TripContent";
 import { ModalsProvider } from "@mantine/modals";
 import QuestionsContent from "@/pages/host/steps/QuestionsContent";
+import ClosestContent from "./steps/ClosestContent";
 
 export default function HostPage() {
   return (
@@ -50,6 +50,10 @@ export function HostContent() {
     }
   }
 
+  function addScore(playerId: string, pts: number) {
+    game.socket.emit("host:addScore", playerId, pts);
+  }
+
   if (!game.connected || !game.state) {
     return <p>NO CONNECTION</p>;
   }
@@ -58,8 +62,7 @@ export function HostContent() {
     <AppShell
       navbar={{ width: 280, breakpoint: "sm" }}
       aside={{ width: 320, breakpoint: "md" }}
-      padding="md"
-    >
+      padding="md">
       <AppShell.Navbar p="md">
         {game.project && (
           <Stack h="100%">
@@ -71,9 +74,18 @@ export function HostContent() {
                 flex: 1,
                 minHeight: 0,
                 scrollbarWidth: "thin",
-              }}
-            >
+              }}>
               <Stack>
+                <LobbyStep
+                  active={game.state.phase == "lobby"}
+                  onClick={() => {}}
+                />
+                <JingleStep
+                  startedAt={game.state.stepStartedAt}
+                  active={game.state.phase == "lobby"}
+                  onClick={() => {}}
+                />
+                <Divider />
                 {game.project.plan.map((step, i) => (
                   <GameStep
                     step={step}
@@ -85,6 +97,11 @@ export function HostContent() {
                     onClick={() => goto(i)}
                   />
                 ))}
+                <Divider />
+                <LobbyStep
+                  active={game.state.phase == "lobby"}
+                  onClick={() => {}}
+                />
               </Stack>
             </Box>
             <Button color="red" onClick={resetGame}>
@@ -95,8 +112,7 @@ export function HostContent() {
       </AppShell.Navbar>
       <AppShell.Main
         display="flex"
-        style={{ flexDirection: "column", gap: "1rem" }}
-      >
+        style={{ flexDirection: "column", gap: "1rem" }}>
         {game.state?.phase == "lobby" && <LobbyContent />}
         {game.state?.phase == "game" && (
           <>
@@ -113,11 +129,15 @@ export function HostContent() {
       </AppShell.Main>
       <AppShell.Aside p="md">
         <h3>Players</h3>
-        <div className={styles.players}>
+        <Stack>
           {game.state.players.map((p) => (
-            <PlayerCard player={p} onKick={() => {}} />
+            <PlayerCard
+              player={p}
+              onKick={() => {}}
+              onAddScore={(pts) => addScore(p.id, pts)}
+            />
           ))}
-        </div>
+        </Stack>
       </AppShell.Aside>
     </AppShell>
   );
@@ -130,6 +150,7 @@ function GameContent({ kind }: { kind: GameStepKind }) {
     case "question":
       return <QuestionsContent />;
     case "closest":
+      return <ClosestContent />;
     case "music":
       return <p>??????</p>;
   }

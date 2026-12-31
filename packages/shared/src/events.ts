@@ -1,4 +1,4 @@
-import type { GameStateDto, LoadedProject, ProjectInfo } from "./index.ts";
+import type { GameStateDto, LoadedProject, LonLat, ProjectInfo } from "./index.ts";
 
 export interface ServerToClientEvents {
   //LOBBY
@@ -15,10 +15,6 @@ export interface ClientToServerEvents {
   //LOBBY
   "player:join": (name: string, playerId?: string) => void;
   "player:leave": () => void;
-  "player:checkPlayer": (
-    playerId: string,
-    reply: (exists: boolean, name?: string) => void,
-  ) => void;
   "player:stepMessage": (stepId: string, msg: PlayerStepMessage) => void;
 
   //Host
@@ -29,12 +25,15 @@ export interface ClientToServerEvents {
   "host:listProjects": (reply: (projects: ProjectInfo[]) => void) => void;
   "host:loadProject": (projectId: string) => void;
   "host:stepMessage": (stepId: string, msg: HostStepMessage) => void;
+  "host:addScore": (playerId: string, pts: number) => void;
+  "host:kickPlayer": (playerId: string) => void;
 }
 
 export type PlayerStepMessage =
   | { kind: "trip"; type: "brake" }
   | { kind: "trip"; type: "guess"; answer: string }
-  | { kind: "questions"; type: "guess"; answers: string[] };
+  | { kind: "question"; type: "guess"; answers: string[] }
+  | { kind: "closest"; type: "updatePos"; pos: LonLat };
 
 export type HostStepMessage =
   | { kind: "trip"; type: "pause" }
@@ -42,9 +41,9 @@ export type HostStepMessage =
   | { kind: "trip"; type: "startClue"; index: number }
   | { kind: "trip"; type: "markAnswer"; playerId: string; correct: boolean }
   | {
-      kind: "question";
-      type: "markAnswer";
-      playerId: string;
-      qIdx: number;
-      correct: boolean;
-    };
+    kind: "question";
+    type: "markAnswer";
+    playerId: string;
+    qIdx: number;
+    correct: boolean;
+  };

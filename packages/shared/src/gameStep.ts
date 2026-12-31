@@ -13,23 +13,39 @@ export interface GameStepBase {
 }
 
 export type TripClue = { points: number; text: string };
+export type Media =
+  | { type: "IMAGE"; file: string }
+  | { type: "AUDIO"; file: string; durationMs: number }
+  | { type: "VIDEO"; file: string; durationMs: number };
+
 export interface TripStep extends GameStepBase {
   kind: "trip";
   destination: string;
-  videoUrl: string;
   destinationCoords: LonLat;
-  clues: TripClue[];
 
+
+  source?: string;
+  sourceCoords?: LonLat;
+
+  videoUrl: string;
+  clues: TripClue[];
   lengthMs?: number;
 }
 export interface QuestionStep extends GameStepBase {
   kind: "question";
-  videoUrl?: string;
+  media?: Media;
   questions: Question[];
+}
+
+export type ClosestLocation = {
+  location?: string;
+  mediaId: string;
+  coords: LonLat
 }
 export interface ClosestStep extends GameStepBase {
   kind: "closest";
-  locations: { mediaId: string; coords: LonLat }[];
+  locations: ClosestLocation[];
+  timePerLocationMs?: number;
 }
 export interface MusicStep extends GameStepBase {
   kind: "music";
@@ -62,13 +78,17 @@ export interface TripStepState {
 export interface QuestionStepState {
   kind: "question";
   playback: PlaybackState;
+  questionsPhase: "media" | "questions";
   answers: Record<string, QuestionsAnswer[]>;
 }
 export interface ClosestStepState {
   kind: "closest";
   index: number;
-  round: "ready" | "playing" | "timeup" | "result";
-  playback: PlaybackState;
+  round: "playing" | "timeup" | "result";
+  roundStartedAtMs: number;
+
+  points: Record<string, number>; // points given in the current round
+  playerPositions: Record<string, LonLat>;
 }
 export interface MusicStepState {
   kind: "music";

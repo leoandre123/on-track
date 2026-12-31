@@ -13,7 +13,12 @@ export default function EditorTripStep({
       <MediaDrop
         projectId={projectId}
         mediaKind="VIDEO"
-        onUploaded={() => {}}
+        value={step.media?.file}
+        onUploaded={(media) => {
+          update((s) => {
+            s.media = media;
+          });
+        }}
       />
       <Stack>
         {step.questions?.map((q, i) => (

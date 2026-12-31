@@ -2,3 +2,4 @@
 export const INTRO_DURATION_MS = 31_000;
 
 export const DEFAULT_TRIP_DURATION_MS = 150_000;
+export const DEFAULT_CLOSEST_DURATION_MS = 15_000;

@@ -1,3 +1,5 @@
+/*
+
 import type { CSSProperties, ComponentProps } from "react";
 
 type Props = ComponentProps<"div"> & {
@@ -42,3 +44,4 @@ export const Group = (props: Omit<Props, "direction">) => (
 export const Center = (props: Omit<Props, "justify" | "align">) => (
   <Flex justify="center" align="center" {...props} />
 );
+*/

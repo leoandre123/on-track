@@ -1,8 +1,8 @@
 .train{
-    aspect-ratio: 1;
-    flex: 1;
-    position: relative;
-    height: 100%;
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  container-type: size;
 }
 
 .bg, .fg{
@@ -22,13 +22,24 @@
     background-image: url('../../../assets/forsta_fg.png');
 }
 
+.img{
+  position: absolute;
+  left: 50%;
+  bottom: 43%;
+  height: 29%;
+  max-width: 60%;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateX(-50%);
+}
+
 .score{
     position: absolute;
     left: var(--score-x);
     top: var(--score-y);
     z-index: 1;
     transform: translate(-50%, -50%);
-    font-size: 2.8cqh;
+    font-size: 10cqh;
     font-weight: 700;
     font-family: "Consolas", monospace;
     color: white;

@@ -1,9 +1,9 @@
-import { Button, Center, Group, Stack, Text } from "@mantine/core";
+import { Button, Center, Group, Progress, Stack, Text } from "@mantine/core";
 import { Dropzone, IMAGE_MIME_TYPE } from "@mantine/dropzone";
 import { useState } from "react";
 import { getMediaUrl, uploadMedia } from "../../../lib/api/media";
 import { Upload } from "lucide-react";
-import type { MediaKind } from "@on-track/shared";
+import type { Media, MediaKind } from "@on-track/shared";
 import MediaPreview from "../../../components/MediaPreview";
 import "@mantine/core/styles.css";
 import "@mantine/dropzone/styles.css";
@@ -13,7 +13,8 @@ type Props = {
   projectId: string;
   mediaKind: MediaKind;
   value?: string;
-  onUploaded: (fileName: string) => void;
+  onUploaded?: (media: Media) => void;
+  onDrop?: (files: File[]) => void;
 };
 
 const ACCEPT: Record<MediaKind, string[]> = {
@@ -22,34 +23,40 @@ const ACCEPT: Record<MediaKind, string[]> = {
   IMAGE: IMAGE_MIME_TYPE,
 };
 
-export function MediaDrop({ projectId, mediaKind, value, onUploaded }: Props) {
-  const [_progress, setProgress] = useState<number | null>(null);
+export function MediaDrop({
+  projectId,
+  mediaKind,
+  value,
+  onUploaded,
+  onDrop,
+}: Props) {
+  const [progress, setProgress] = useState<number | null>(null);
   const openRef = useRef<() => void>(null);
 
-  async function handleDrop(files: File[]) {
+  onDrop ??= async (files: File[]) => {
     setProgress(0);
     try {
-      const { fileName } = await uploadMedia(projectId, files[0], setProgress);
-      onUploaded(fileName);
+      const media = await uploadMedia(projectId, files[0], setProgress);
+      onUploaded?.(media);
     } finally {
       setProgress(null);
     }
-  }
+  };
 
   return (
     <Stack>
       <Dropzone
         openRef={openRef}
         multiple={false}
-        onDrop={handleDrop}
-        maxSize={100 * 1024 ** 2}
+        onDrop={onDrop}
+        maxSize={500 * 1024 ** 2}
         accept={ACCEPT[mediaKind]}
         variant="light"
         acceptColor="blue"
         rejectColor="red"
         h={200}
-        styles={{ inner: { height: "100%" } }}
-      >
+        w="100%"
+        styles={{ inner: { height: "100%" } }}>
         <Dropzone.Idle>
           <Center h="100%">
             {value ? (
@@ -65,6 +72,7 @@ export function MediaDrop({ projectId, mediaKind, value, onUploaded }: Props) {
                     Drop a file here or browse
                   </Text>
                 </div>
+                <Progress value={progress ?? 0 * 100} w="100%" />
               </Stack>
             )}
           </Center>

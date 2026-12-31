@@ -3,14 +3,46 @@
 }
 
 .players{
+    --name-height: 3rem;
+    container-type: size;
     height: 30%;
     backdrop-filter: blur(5px);
     background: rgba(0, 0, 0, 0.5);
     border: 0.2rem ridge rgba(190, 128, 128, 0.2);
     box-sizing: border-box;
+    transition: height 0.6s ease-in-out;
+}
+
+.players[data-results] {
+    transition-delay: 1.6s;
+  height: 100%;
+}
+
+.player {
+  width: min(
+    100cqh - var(--name-height),
+    (100cqw - (var(--count) - 1) * var(--mantine-spacing-md)) / var(--count)
+  );
 }
 
 .player-name{
-    color: #9fffca;
-    font-size: 2rem;
+  color: #9fffca;
+  font-size: 2rem;
+  line-height: var(--name-height);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.results-title{
+    text-align: center;
+    font-size: 5rem;
+    color: white;
+    text-shadow : 0 0 20px #000000;
+    animation: title-in 1600ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes title-in {
+  from { opacity: 0; transform: scale(0); }
 }

@@ -4,7 +4,7 @@ import { rename } from "node:fs/promises";
 import ffmpegPath from "ffmpeg-static";
 import ffprobePath from "ffprobe-static";
 
-async function probeDuration(file: string): Promise<number> {
+export async function probeDuration(file: string): Promise<number> {
   const out = await run(ffprobePath.path, [
     "-v",
     "error",

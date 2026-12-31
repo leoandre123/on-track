@@ -8,6 +8,7 @@ import { registerHostHandlers } from "./socket/host";
 import express from "express";
 import { setupEditorApi } from "./editor";
 import { setupMediaApi } from "./media";
+import { setupAvatarApi } from "./api/avatar";
 
 export const app = express();
 app.use(express.json({ limit: "5mb" }));
@@ -19,6 +20,7 @@ const io: GameServer = new Server(httpServer);
 const game = new Game(io);
 
 setupMediaApi(app, game);
+setupAvatarApi(app, game);
 
 io.use((socket, next) => {
   const role = socket.handshake.auth?.role;

@@ -95,6 +95,7 @@ export class TripController implements StepController<"trip"> {
   }
 
   start(): void {
+    console.log("Start TRIP")
     this.step.state.tripPhase = "trip";
     this.step.state.playback.anchor = 0;
     this.step.state.playback.startedAt = Date.now();
@@ -112,6 +113,7 @@ export class TripController implements StepController<"trip"> {
       Date.now() - this.step.state.playback.startedAt;
     this.step.state.playback.isRunning = false;
     clearTimeout(this.finishedTimer);
+    this.finishedTimer = undefined;
 
     this.ctx.broadcast();
   }
@@ -128,6 +130,9 @@ export class TripController implements StepController<"trip"> {
   }
 
   onTripFinished() {
+    clearTimeout(this.finishedTimer);
+    this.finishedTimer = undefined;
+
     this.step.state.tripPhase = "finished";
     this.step.state.playback.anchor +=
       Date.now() - this.step.state.playback.startedAt;
@@ -138,5 +143,19 @@ export class TripController implements StepController<"trip"> {
 
   next(): void {
     console.log("NEXT!!");
+
+    switch (this.step.state.tripPhase) {
+      case "trip":
+        this.onTripFinished();
+        break;
+      case "finished":
+        for (const answer of Object.entries(this.step.state.answers)) {
+          if (answer[1].accepted)
+            this.ctx.addScore(answer[0], answer[1].points);
+        }
+
+        this.ctx.finish();
+        break;
+    }
   }
 }

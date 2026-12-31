@@ -6,6 +6,8 @@ import {
   type TripStep,
 } from "@on-track/shared";
 import { useEffect, useRef } from "react";
+import tripAduioUrl from "../../../assets/trip_music.mp3";
+import SyncedAudio from "./SyncedAudio";
 
 export default function TripVideo({
   config,
@@ -45,5 +47,16 @@ export default function TripVideo({
 
   const url = getActiveGameMediaUrl(config.videoUrl);
 
-  return <video ref={ref} src={url} muted playsInline />;
+  return (
+    <>
+      <SyncedAudio playback={playback} url={tripAduioUrl} />
+      <video
+        ref={ref}
+        src={url}
+        muted
+        playsInline
+        style={{ maxWidth: "100%", height: "100%", objectFit: "contain" }}
+      />
+    </>
+  );
 }

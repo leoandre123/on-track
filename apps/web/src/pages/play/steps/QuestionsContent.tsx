@@ -23,7 +23,7 @@ export default function QuestionsContent() {
   function submit() {
     if (game.state?.stepPhase != "running") return;
     game.socket.emit("player:stepMessage", config.id, {
-      kind: "questions",
+      kind: "question",
       type: "guess",
       answers: answer,
     });
@@ -36,11 +36,10 @@ export default function QuestionsContent() {
           label={q.question}
           size="xl"
           value={answer[i]}
-          onChange={(e) =>
-            setAnswer((prev) =>
-              prev.map((x, j) => (i == j ? e.currentTarget.value : x)),
-            )
-          }
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setAnswer((prev) => prev.map((x, j) => (i == j ? value : x)));
+          }}
           disabled={!canAnswer}
         />
       ))}

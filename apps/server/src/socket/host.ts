@@ -24,4 +24,5 @@ export function registerHostHandlers(socket: GameSocket, game: Game) {
   socket.on("host:stepMessage", (stepId, msg) => {
     game.hostMessage(stepId, msg);
   });
+  socket.on("host:addScore", (playerId, pts) => { game.addScore(playerId, pts) });
 }

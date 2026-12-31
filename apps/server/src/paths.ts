@@ -16,3 +16,10 @@ export function getProjectDir(id: string): string | undefined {
     ? join(projectsDir, id)
     : undefined;
 }
+
+export function getMediaPath(projectId: string, mediaFile: string) {
+  return typeof projectId === "string" && SAFE_ID.test(projectId)
+    && typeof mediaFile === "string" && SAFE_FILE.test(mediaFile)
+    ? join(projectsDir, projectId, "media", mediaFile)
+    : undefined;
+}

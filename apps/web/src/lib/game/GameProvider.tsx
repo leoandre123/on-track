@@ -14,7 +14,7 @@ export function GameProvider({ role, children }: Props) {
   const [playerId, setPlayerId] = useState(
     () => localStorage.getItem(PLAYER_ID_KEY) ?? undefined,
   );
-  const [joined, setJoined] = useState<boolean>(false);
+  // const [joined, setJoined] = useState<boolean>(false);
 
   useEffect(() => {
     function onConnect() {
@@ -28,17 +28,16 @@ export function GameProvider({ role, children }: Props) {
       }
       localStorage.setItem(PLAYER_ID_KEY, playerId);
       setPlayerId(playerId);
-      setJoined(true);
     }
 
-    socket.auth = { role };
+    socket.auth = (cb) =>
+      cb({ role, playerId: localStorage.getItem(PLAYER_ID_KEY) ?? undefined });
     socket.on("connect", onConnect);
     socket.on("lobby:joined", onJoined);
     socket.on("game:state", setState);
     socket.on("game:project", setProject);
     socket.on("disconnect", () => {
       setConnected(false);
-      setJoined(false);
     });
     socket.connect();
 
@@ -54,6 +53,7 @@ export function GameProvider({ role, children }: Props) {
   }, []);
 
   const currentPlayer = state?.players.find((p) => p.id === playerId);
+  const joined = currentPlayer !== undefined;
 
   return (
     <GameContext.Provider
@@ -65,8 +65,7 @@ export function GameProvider({ role, children }: Props) {
         currentPlayer,
         socket,
         project,
-      }}
-    >
+      }}>
       {children}
     </GameContext.Provider>
   );

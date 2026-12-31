@@ -13,7 +13,7 @@ import { MusicController } from "./MusicController";
 export interface StepContext {
   broadcast(): void;
   addScore(playerId: string, points: number): void;
-  finish(): void; // the step tells Game it's done
+  finish(): void;
 }
 
 export type PlayerStepMessageOf<K extends GameStepKind> = Extract<

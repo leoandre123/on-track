@@ -2,9 +2,10 @@ import styles from "./Train.module.css";
 
 type TrainProps = {
   score: number;
+  imgUrl?: string;
 };
 
-export default function Train({ score }: TrainProps) {
+export default function Train({ score, imgUrl }: TrainProps) {
   const scoreX = 50;
   const scoreY = 70;
 
@@ -17,8 +18,9 @@ export default function Train({ score }: TrainProps) {
     <>
       <div className={styles.train} style={vars}>
         <div className={styles.bg} />
-        <span className={styles.score}>{score}</span>
+        <img className={styles.img} src={imgUrl} />
         <div className={styles.fg} />
+        <span className={styles.score}>{score}</span>
       </div>
     </>
   );

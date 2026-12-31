@@ -1,7 +1,7 @@
 import { playbackPosition, type PlaybackState } from "@on-track/shared";
 import { useEffect, useRef } from "react";
 
-export default function TimedAudio({
+export default function SyncedAudio({
   url,
   playback,
 }: {
@@ -21,7 +21,7 @@ export default function TimedAudio({
       audio.load();
       ref.current = null;
     };
-  }, [url, playback]);
+  }, [url]);
 
   useEffect(() => {
     const audio = ref.current;

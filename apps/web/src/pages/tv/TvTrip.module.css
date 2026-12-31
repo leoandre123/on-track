@@ -1,0 +1,9 @@
+.pts-title{
+    position: absolute;
+    bottom: 1rem;
+    right: 4rem;
+    font-family: "Michroma", sans-serif;
+    font-size: 6rem;
+    color: white;
+    font-weight: bold;
+}

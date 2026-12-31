@@ -3,6 +3,7 @@ import { Stack, TextInput, Text, Group } from "@mantine/core";
 import { MediaDrop } from "../MediaDrop";
 import type { EditorStepProps } from "./EditorGameStep";
 import { CoordInput } from "../CoordInput";
+import { uploadTripVideo } from "@/lib/api/media";
 
 export default function EditorTripStep({
   projectId,
@@ -35,6 +36,27 @@ export default function EditorTripStep({
       </Group>
       <Group grow>
         <TextInput
+          label="Source (optional)"
+          value={step.source}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            update((s) => {
+              s.source = value.length ? value : undefined;
+            });
+          }}
+        />
+        <CoordInput
+          value={step.sourceCoords}
+          onChange={(c) => {
+            const value = c;
+            update((s) => {
+              s.sourceCoords = value;
+            });
+          }}
+        />
+      </Group>
+      <Group grow>
+        <TextInput
           label={`Trip duration (${(step.lengthMs ?? DEFAULT_TRIP_DURATION_MS) / 1000 / step.clues.length}s per hint)`}
           type="number"
           value={step.lengthMs ? step.lengthMs / 1000 : undefined}
@@ -53,10 +75,15 @@ export default function EditorTripStep({
         projectId={projectId}
         mediaKind="VIDEO"
         value={step.videoUrl}
-        onUploaded={(id) => {
-          update((s) => {
-            s.videoUrl = id;
-          });
+        onDrop={async (files) => {
+          try {
+            const { file } = await uploadTripVideo(projectId, files[0]);
+            update((s) => {
+              s.videoUrl = file;
+            });
+          } catch {
+            console.error("Error");
+          }
         }}
       />
       <Text>Clues</Text>
